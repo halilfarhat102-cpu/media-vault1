@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>خزنة الوسائط</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#f4f4f9; margin:0; padding:0; text-align:center;}
+    .lock-screen, .vault {display:none; padding:20px;}
+    .visible {display:block;}
+    input, button {margin:10px; padding:10px; font-size:16px;}
+    .media-grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin-top:20px;}
+    .media-grid img, .media-grid video {width:100%; border-radius:8px;}
+    .media-grid audio {width:100%;}
+    .folder-icons {display:flex; justify-content:center; gap:20px; margin-top:30px;}
+    .folder {font-size:48px; cursor:pointer;}
+  </style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock-screen visible">
+  <h2>أدخل رمز القفل</h2>
+  <input type="password" id="passcodeInput" placeholder="••••">
+  <button onclick="checkPasscode()">دخول</button>
+  <p><a href="#" onclick="showForgot()">هل نسيت الرمز؟</a></p>
+</div>
+
+<div id="forgotScreen" class="lock-screen">
+  <h3>ما هو اسم صديقك؟</h3>
+  <input type="text" id="friendAnswer" placeholder="أدخل الإجابة">
+  <button onclick="resetPasscode()">تأكيد</button>
+</div>
+
+<div id="vault" class="vault">
+  <h2>خزنة الوسائط</h2>
+  <div class="folder-icons">
+    <div class="folder" onclick="openFolder('images')">🖼️</div>
+    <div class="folder" onclick="openFolder('videos')">🎬</div>
+    <div class="folder" onclick="openFolder('music')">🎵</div>
+  </div>
+
+  <div id="images" class="media-grid"></div>
+  <div id="videos" class="media-grid"></div>
+  <div id="music" class="media-grid"></div>
+
+  <input type="file" id="fileInput" multiple onchange="saveFiles()">
+</div>
+
+<script>
+  let passcode = localStorage.getItem('vaultPass') || '1234';
+  let friendName = localStorage.getItem('friendName') || 'Ali';
+
+  function checkPasscode() {
+    const input = document.getElementById('passcodeInput').value;
+    if(input === passcode){
+      document.getElementById('lockScreen').classList.remove('visible');
+      document.getElementById('vault').classList.add('visible');
+    } else {
+      alert('رمز خاطئ!');
+    }
+  }
+
+  function showForgot(){
+    document.getElementById('lockScreen').classList.remove('visible');
+    document.getElementById('forgotScreen').classList.add('visible');
+  }
+
+  function resetPasscode(){
+    const ans = document.getElementById('friendAnswer').value;
+    if(ans.toLowerCase() === friendName.toLowerCase()){
+      const newPass = prompt('أدخل رمز جديد:');
+      if(newPass){
+        localStorage.setItem('vaultPass', newPass);
+        passcode = newPass;
+        alert('تم تغيير الرمز بنجاح!');
+      }
+      document.getElementById('forgotScreen').classList.remove('visible');
+      document.getElementById('lockScreen').classList.add('visible');
+    } else {
+      alert('إجابة خاطئة!');
+    }
+  }
+
+  function openFolder(type){
+    document.getElementById('images').style.display='none';
+    document.getElementById('videos').style.display='none';
+    document.getElementById('music').style.display='none';
+    document.getElementById(type).style.display='grid';
+  }
+
+  function saveFiles(){
+    const files = document.getElementById('fileInput').files;
+    for(let file of files){
+      const url = URL.createObjectURL(file);
+      if(file.type.startsWith('image/')){
+        const img = document.createElement('img');
+        img.src = url;
+        document.getElementById('images').appendChild(img);
+      } else if(file.type.startsWith('video/')){
+        const vid = document.createElement('video');
+        vid.src = url;
+        vid.controls = true;
+        document.getElementById('videos').appendChild(vid);
+      } else if(file.type.startsWith('audio/')){
+        const aud = document.createElement('audio');
+        aud.src = url;
+        aud.controls = true;
+        document.getElementById('music').appendChild(aud);
+      }
+    }
+  }
+</script>
+
+</body>
+</html>
